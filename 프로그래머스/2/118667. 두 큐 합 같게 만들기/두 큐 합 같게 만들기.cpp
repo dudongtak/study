@@ -17,6 +17,7 @@ int solution(vector<int> queue1, vector<int> queue2) {
         sum2+=queue2[i];
         q2.push(queue2[i]);
     }
+    if((sum1+sum2)%2)return -1;
     while(answer<=4*n&&sum1!=sum2){
         int tmp;
         if(sum1>sum2){
