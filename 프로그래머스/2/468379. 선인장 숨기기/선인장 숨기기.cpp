@@ -2,52 +2,38 @@
 #include <vector>
 #include<deque>
 using namespace std;
+int INF=500001;
+
+vector<int> slide(vector<int> a,int w){
+    vector<int> res;deque<int> dq;
+    for(int j=0;j<a.size();j++){
+        while(!dq.empty()&&a[dq.back()]>=a[j])dq.pop_back();
+        dq.push_back(j);
+        if(dq.front()<=j-w)dq.pop_front();
+        if(j>=w-1)res.push_back(a[dq.front()]);
+    }
+    return res;
+}
 
 vector<int> solution(int m, int n, int h, int w, vector<vector<int>> drops) {
-    vector<int> answer(2,-1);
-    int INF=500001;
-    vector<vector<int>> first(m,vector<int>(n,INF));
+    vector<int> answer={0,0};
+    vector<vector<int>> board(m,vector<int>(n,INF));
+    int i=1;
+    for(auto p:drops)board[p[0]][p[1]]=i++;
     
-    for(int i=0;i<drops.size();i++){
-        int x=drops[i][0];
-        int y=drops[i][1];
-        first[x][y]=min(first[x][y],i+1);
-    }
-    vector<vector<int>> rowMin(m,vector<int>(n-w+1));
+    vector<vector<int>> rowMin(m);
+    for(int i=0;i<m;i++)rowMin[i]=slide(board[i],w);
     
-    for(int i=0;i<m;i++){
-        deque<int> dq;
-        for(int j=0;j<n;j++){
-            while(!dq.empty()&&first[i][dq.back()]>=first[i][j])dq.pop_back();
-            dq.push_back(j);
-            while(!dq.empty()&&dq.front()<=j-w)dq.pop_front();
-            
-            if(j>=w-1)rowMin[i][j-w+1]=first[i][dq.front()];
-        }
-    }
-    
-    vector<vector<int>> rectMin(m-h+1,vector<int>(n-w+1));
-    for(int i=0;i<=n-w;i++){
-        deque<int> dq;
-        for(int j=0;j<m;j++){
-            while(!dq.empty()&&rowMin[dq.back()][i]>=rowMin[j][i])dq.pop_back();
-            dq.push_back(j);
-            while(!dq.empty()&&dq.front()<=j-h)dq.pop_front();
-            
-            if(j>=h-1)rectMin[j-h+1][i]=rowMin[dq.front()][i];
-        }
-    }
-    
-    int Max=-1;
-    for(int sx=0;sx<=m-h;sx++){
-        for(int sy=0;sy<=n-w;sy++){
-            if(rectMin[sx][sy]>Max){
-                Max=rectMin[sx][sy];
-                answer[0]=sx;
-                answer[1]=sy;
+    int cols=n-w+1;
+    int best=-1;
+    for(int i=0;i<cols;i++){
+        vector<int> col(m);
+        for(int j=0;j<m;j++)col[j]=rowMin[j][i];
+        vector<int> cm=slide(col,h);
+        for(int j=0;j<cm.size();j++)
+            if(cm[j]>best||(cm[j]==best&&(j<answer[0]||(j==answer[0]&&i<answer[1])))){
+                best=cm[j];answer={j,i};
             }
-        }
     }
-    
     return answer;
 }
